@@ -24,3 +24,16 @@ jobs:
       - uses: actions/checkout@v5
       - name: Package names exist in Arch repositories and AUR
         run: python3 tools/check-packages.py --extra tools/packages.extra --extra samples/custompackagelist archfi
+
+  keepalive:
+    # GitHub disables scheduled workflows after 60 days without repository activity,
+    # the weekly run enables this workflow again (no dummy commit needed)
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Keep the weekly check enabled
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/check.yml/enable"
